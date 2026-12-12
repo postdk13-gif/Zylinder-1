@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zylinder 1 – Mathematik Klasse 10, Prüfungsvorbereitung</title>
+<style>
+  :root{
+    --paper:#fdfdfb; --grid:#e3ebf5; --ink:#1d2433; --blue:#1f4fa3; --blue-soft:#e8eefa;
+    --red:#c22f3a; --red-soft:#fbe9ea; --green:#2c7a4b; --green-soft:#e5f3ea; --muted:#5d6678; --line:#c9d3e2;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink); font:17px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background-color:var(--paper);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:22px 22px;
+  }
+  .wrap{max-width:780px;margin:0 auto;padding:28px 18px 80px}
+  header h1{font-family:Georgia,"Times New Roman",serif;font-size:2rem;line-height:1.2;margin:0 0 6px;color:var(--blue)}
+  header p{margin:0 0 6px;color:var(--muted)}
+  .bar{position:sticky;top:0;z-index:5;background:rgba(253,253,251,.96);border-bottom:2px solid var(--blue);
+       margin:18px -18px 22px;padding:10px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .meter{flex:1;min-width:160px;height:12px;background:var(--blue-soft);border-radius:6px;overflow:hidden}
+  .meter span{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+  .score{font-weight:600;white-space:nowrap}
+  .task{background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:6px;
+        padding:16px 18px 14px;margin:0 0 18px}
+  .task.done{border-left-color:var(--green)}
+  .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+  .num{font-family:Georgia,serif;font-size:1.35rem;font-weight:700;color:var(--blue)}
+  .src{font-size:.82rem;color:var(--muted);text-align:right}
+  .q{margin:2px 0 10px}
+  .field{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+  input[type=text]{font:inherit;font-size:1.05rem;padding:7px 10px;width:150px;border:none;border-bottom:2px solid var(--blue);
+        background:var(--blue-soft);border-radius:4px 4px 0 0;color:var(--blue)}
+  input.wide{width:min(100%,320px)}
+  input[type=text]:focus{outline:3px solid #9fb8e6;outline-offset:1px}
+  input.ok{border-bottom-color:var(--green);background:var(--green-soft);color:var(--green)}
+  input.no{border-bottom-color:var(--red);background:var(--red-soft);color:var(--red)}
+  .unit{color:var(--muted)}
+  .mc{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+  .mc button{font:inherit;padding:7px 14px;border:2px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;color:var(--ink)}
+  .mc button[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:600}
+  .mc button.ok{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+  .mc button.no{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn{font:inherit;font-size:.95rem;padding:7px 14px;border-radius:6px;cursor:pointer;border:2px solid var(--blue);background:var(--blue);color:#fff}
+  .btn.ghost{background:#fff;color:var(--blue)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn:focus-visible,.mc button:focus-visible{outline:3px solid #9fb8e6;outline-offset:2px}
+  .fb{margin-top:8px;font-weight:600;min-height:1.2em}
+  .fb.ok{color:var(--green)} .fb.no{color:var(--red)}
+  .box{margin-top:10px;padding:12px 14px;border-radius:6px;font-size:.97rem}
+  .tip{background:#fff8e1;border:1px dashed #d9b44a}
+  .sol{background:var(--green-soft);border:1px solid #b9dcc6}
+  .sol h4{margin:0 0 6px;font-size:1rem;color:var(--green)}
+  .sol .alt{margin-top:8px;padding-top:8px;border-top:1px dashed #9ccab0}
+  .calc{font-family:Georgia,serif;font-size:1.02rem}
+  table.wt{border-collapse:collapse;margin:6px 0}
+  table.wt td,table.wt th{border:1px solid var(--line);padding:4px 12px;text-align:center}
+  svg{max-width:100%;height:auto}
+  .end{background:#fff;border:2px solid var(--blue);border-radius:8px;padding:18px;margin-top:26px}
+  .end h2{font-family:Georgia,serif;margin:0 0 8px;color:var(--blue)}
+  footer{margin-top:30px;font-size:.82rem;color:var(--muted)}
+  @media (max-width:520px){ body{font-size:16px} header h1{font-size:1.6rem} .head{flex-direction:column;gap:0} .src{text-align:left} }
+  @media (prefers-reduced-motion:reduce){ .meter span{transition:none} }
+  @media print{ .bar,.actions,.fb{display:none} body{background:none} .task{break-inside:avoid} }
+
+  #calcBtn{position:fixed;right:16px;bottom:16px;z-index:20;font:inherit;font-weight:600;padding:12px 16px;border-radius:30px;border:none;background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}
+  #calc{position:fixed;right:12px;bottom:76px;z-index:21;width:min(300px,calc(100vw - 24px));background:#fff;border:2px solid var(--blue);border-radius:12px;padding:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
+  #calc.open{display:block}
+  #cDisp{width:100%;font:1.15rem/1.3 monospace;text-align:right;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--blue-soft);min-height:2.4em;word-break:break-all}
+  #cRes{text-align:right;font-weight:700;color:var(--blue);min-height:1.4em;margin:4px 2px}
+  #calc .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+  #calc .keys button{font:inherit;font-size:1rem;padding:9px 0;border:1px solid var(--line);border-radius:6px;background:#f6f8fc;cursor:pointer}
+  #calc .keys button.op{background:var(--blue-soft);color:var(--blue);font-weight:600}
+  #calc .keys button.eq{background:var(--blue);color:#fff}
+  #calc .row2{display:flex;gap:6px;margin-top:6px}
+  #calc .row2 button{flex:1;font:inherit;font-size:.9rem;padding:7px;border-radius:6px;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
+  details.tools{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:14px 0 0}
+  details.tools summary{cursor:pointer;font-weight:600;color:var(--blue)}
+  details.tools ul{margin:8px 0 4px;padding-left:20px}
+  details.tools li{margin:4px 0}
+  .task img{display:block;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Zylinder 1</h1>
+    <p>Mathematik Klasse 10, Prüfungsvorbereitung. 3 Basisaufgaben und eine Prüfungsaufgabe mit Selbstkontrolle.</p>
+    <p>So gehst du vor: Löse jede Aufgabe zuerst selbst im Heft. Trage dann dein Ergebnis ein und klicke auf „Prüfen“. Danach kannst du dir den Lösungsvorschlag ansehen und mit deinem Weg vergleichen. Einheiten musst du nicht mit eintippen, Komma oder Punkt ist egal. Aufgaben mit * sind Sternchenaufgaben.</p>
+    <details class="tools">
+      <summary>Dein Werkzeugkasten</summary>
+      <ul>
+        <li>Kreis: Umfang u = 2 · π · r = π · d und Flächeninhalt A = π · r²</li>
+        <li>Zylinder: Grundfläche G = π · r² und Volumen V = G · h = π · r² · h</li>
+        <li>Mantelfläche: Rechteck mit a = u = 2 · π · r und b = h, also M = 2 · π · r · h</li>
+        <li>Oberfläche: O = 2 · G + M</li>
+        <li>Würfel: V = a³ und O = 6 · a²</li>
+        <li>Prozentsatz: p = Prozentwert : Grundwert</li>
+        <li>1 Liter = 1 dm³ = 1 000 cm³ = 1 000 ml und 1 cm³ = 1 ml. 1 m = 100 cm</li>
+        <li>Rechne mit der π-Taste deines Taschenrechners.</li>
+      </ul>
+    </details>
+  </header>
+
+  <div class="bar" role="status" aria-live="polite">
+    <div class="meter" aria-hidden="true"><span id="meter"></span></div>
+    <div class="score" id="score">0 Punkte</div>
+    <button class="btn ghost" id="reset" type="button">Neu starten</button>
+  </div>
+
+  <main id="tasks"></main>
+
+  <section class="end" id="end">
+    <h2>Deine Auswertung</h2>
+    <p id="endText">Bearbeite die Aufgaben und klicke dann hier auf „Auswerten“.</p>
+    <button class="btn" id="evalBtn" type="button">Auswerten</button>
+  </section>
+
+  <footer>Prüfungsaufgaben aus den schriftlichen Prüfungen am Ende der Jahrgangsstufe 10 (Brandenburg), MBJS. Für den Unterricht aufbereitet. Die Seite speichert keine Eingaben und sendet keine Daten.</footer>
+</div>
+
+<script>
+/* Aufgabentypen:
+   "num"  Zahlenfeld, accept = Liste akzeptierter Zahlen (z. B. Rundungsvarianten, andere Einheiten)
+   "mc"   Auswahl, options = Liste, correct = Index der richtigen Option
+   "text" Kurzantwort, accept = Liste akzeptierter Wörter/Begriffe (Groß-/Kleinschreibung egal)
+   Optional pro Aufgabe: fig (SVG/HTML), points (Gesamtpunkte, nur bei komplett richtig), alt (Auch-richtig-Hinweis) */
+const T = [
+ {
+  "src": "Nachprüfung 2023/24, Aufgabe 1h",
+  "q": "In der nebenstehenden Figur ist ein Halbkreis abgebildet.<br>Kreuzen Sie die Formel an, mit der ihr Flächeninhalt berechnet werden kann.",
+  "fig": "<svg viewBox=\"0 0 170 95\" width=\"150\" role=\"img\" aria-label=\"Halbkreis mit Radius r\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M10 85 A75 75 0 0 1 160 85 Z\" fill=\"#d9d9d9\" stroke=\"#1d2433\" stroke-width=\"2\"/><line x1=\"85\" y1=\"85\" x2=\"138\" y2=\"32\" stroke=\"#1d2433\" stroke-width=\"1.5\"/><circle cx=\"85\" cy=\"85\" r=\"2.5\" fill=\"#1d2433\"/><text x=\"118\" y=\"68\" font-family=\"Arial\" font-size=\"15\" font-style=\"italic\" fill=\"#1d2433\">r</text></svg>",
+  "parts": [
+   {
+    "type": "mc",
+    "options": [
+     "A = (2 · π · r) : 2",
+     "A = ½ · π · r²",
+     "A = 0,5 · π · d²",
+     "A = (π · r) : 2"
+    ],
+    "correct": 1
+   }
+  ],
+  "tip": "Der Flächeninhalt eines ganzen Kreises ist A = π · r². Ein Halbkreis ist davon die Hälfte. Achtung, 2 · π · r ist der Umfang!",
+  "sol": "<p class=\"calc\">Kreis: A = π · r²<br>Halbkreis: A = π · r² : 2 = <b>½ · π · r²</b></p><p>(2 · π · r) : 2 ist der halbe Umfang, also eine Länge und keine Fläche.</p>"
+ },
+ {
+  "src": "Prüfung 2021/22, Aufgabe 1h",
+  "q": "Max trinkt am Tag 1,5 Liter Wasser. Er benutzt ein 300 ml Glas.<br>Geben Sie an, wie viele volle Gläser Wasser das sind.",
+  "parts": [
+   {
+    "type": "num",
+    "label": "Anzahl:",
+    "unit": "Gläser",
+    "accept": [
+     5
+    ]
+   }
+  ],
+  "tip": "Rechne zuerst 1,5 Liter in Milliliter um. 1 Liter = 1 000 ml.",
+  "sol": "<p class=\"calc\">1,5 l = 1 500 ml<br>1 500 ml : 300 ml = <b>5 Gläser</b></p>"
+ },
+ {
+  "src": "Nachprüfung 2024/25, Aufgabe 1f",
+  "q": "Ein Würfel hat ein Volumen von 27 cm³.<br>Kreuzen Sie die Länge einer Kante an.<br>Ermitteln Sie den Oberflächeninhalt des Würfels.",
+  "parts": [
+   {
+    "type": "mc",
+    "options": [
+     "27 cm",
+     "8 cm",
+     "9 cm",
+     "3 cm"
+    ],
+    "correct": 3
+   },
+   {
+    "type": "num",
+    "label": "O =",
+    "unit": "cm²",
+    "accept": [
+     54
+    ]
+   }
+  ],
+  "tip": "Welche Zahl ergibt mal sich selbst mal sich selbst 27? Der Würfel hat 6 gleiche quadratische Flächen.",
+  "sol": "<p class=\"calc\">V = a · a · a<br>3 · 3 · 3 = 27, also a = <b>3 cm</b></p><p class=\"calc\">Eine Fläche: 3 cm · 3 cm = 9 cm²<br>O = 6 · 9 cm²<br>O = <b>54 cm²</b></p>"
+ },
+ {
+  "src": "Prüfung 2022/23, Aufgabe 5 „Konservendose“, a",
+  "q": "Eine zylinderförmige Konservendose hat folgende Maße:<br>Radius: 4 cm<br>Höhe: 8 cm<br><br>a) Skizzieren Sie die Mantelfläche der Konservendose. Bestimmen Sie die Länge a und Breite b der Mantelfläche und beschriften Sie Ihre Skizze entsprechend.<br>(Die Skizze machst du im Heft, hier trägst du a und b ein.)",
+  "fig": "<img src=\"data:image/png;base64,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\" alt=\"Zylinderförmige Konservendose\" style=\"width:110px\">",
+  "parts": [
+   {
+    "type": "num",
+    "label": "a ≈",
+    "unit": "cm",
+    "accept": [
+     25.1,
+     25.13,
+     25.12,
+     25.133,
+     25
+    ],
+    "tol": 0.006
+   },
+   {
+    "type": "num",
+    "label": "b =",
+    "unit": "cm",
+    "accept": [
+     8
+    ]
+   }
+  ],
+  "tip": "Wenn du den Mantel abwickelst, entsteht ein Rechteck. Eine Seite ist so lang wie der Umfang des Kreises, die andere so lang wie die Höhe der Dose.",
+  "sol": "<p>Die Mantelfläche ist ein Rechteck.</p><p class=\"calc\">a = u = 2 · π · r<br>a = 2 · π · 4 cm<br>a ≈ <b>25,13 cm</b><br><br>b = h = <b>8 cm</b></p>",
+  "alt": "Auch richtig: a ≈ 25,1 cm oder a ≈ 25,12 cm (mit π ≈ 3,14)",
+  "points": 3
+ },
+ {
+  "src": "Prüfung 2022/23, Aufgabe 5 „Konservendose“, b",
+  "q": "b) Laut Hersteller hat die Konservendose ein Volumen von ca. 400 ml. Weisen Sie nach, dass diese Angabe richtig ist.<br><i>Hinweis: 1 cm³ entspricht 1 ml</i>",
+  "parts": [
+   {
+    "type": "num",
+    "label": "V ≈",
+    "unit": "cm³",
+    "accept": [
+     402,
+     402.1,
+     402.12,
+     401.9,
+     401.92,
+     401.92
+    ],
+    "tol": 0.006
+   }
+  ],
+  "tip": "Beim Zylinder gilt V = G · h, die Grundfläche ist ein Kreis mit G = π · r².",
+  "sol": "<p class=\"calc\">G = π · r²<br>G = π · (4 cm)²<br>G = π · 16 cm²<br>G ≈ 50,27 cm²<br><br>V = G · h<br>V ≈ 50,27 cm² · 8 cm<br>V ≈ <b>402,12 cm³</b></p><p>402 cm³ ≈ 402 ml, also <b>ca. 400 ml</b>. Die Angabe stimmt.</p>",
+  "alt": "Auch richtig: 402 cm³, 402,1 cm³ oder mit π ≈ 3,14 genau 401,92 cm³",
+  "points": 2
+ },
+ {
+  "src": "Prüfung 2022/23, Aufgabe 5 „Konservendose“, c*",
+  "q": "*c) Die Deckel der Konservendosen (r = 4 cm) werden aus rechteckigen Blechstreifen hergestellt. Diese Blechstreifen sind 8 cm breit und 1 m lang. Aus einem Blechstreifen sollen so viele Deckel wie möglich hergestellt werden.<br>Der Materialverlust (Abfall) eines Blechstreifens bei der Produktion der Deckel soll nicht mehr als 25 % betragen.<br>Überprüfen Sie rechnerisch, ob die Vorgabe des Materialverlustes erfüllt ist.",
+  "parts": [
+   {
+    "type": "num",
+    "label": "Anzahl der Deckel:",
+    "accept": [
+     12
+    ]
+   },
+   {
+    "type": "num",
+    "label": "Abfall ≈",
+    "unit": "%",
+    "accept": [
+     24.6,
+     24.6,
+     24.64,
+     24.65,
+     25
+    ],
+    "tol": 0.011
+   },
+   {
+    "type": "mc",
+    "options": [
+     "Die Vorgabe ist erfüllt.",
+     "Die Vorgabe ist nicht erfüllt."
+    ],
+    "correct": 0
+   }
+  ],
+  "tip": "Ein Deckel ist 8 cm breit (Durchmesser). Wie viele passen auf 100 cm? Berechne dann die Fläche des Streifens und die Fläche aller Deckel. Der Rest ist Abfall.",
+  "sol": "<p class=\"calc\">d = 2 · 4 cm = 8 cm<br>1 m = 100 cm<br>100 cm : 8 cm = 12,5, also <b>12 Deckel</b></p><p class=\"calc\">Streifen: 8 cm · 100 cm = 800 cm²<br>Ein Deckel: π · (4 cm)² ≈ 50,27 cm²<br>12 Deckel: 12 · 50,27 cm² ≈ 603,19 cm²<br>Abfall: 800 cm² − 603,19 cm² ≈ 196,81 cm²</p><p class=\"calc\">p = 196,81 : 800<br>p ≈ 0,246<br>p ≈ <b>24,6 %</b></p><p>24,6 % < 25 %, also <b>ist die Vorgabe erfüllt</b>.</p>",
+  "alt": "Auch richtig: 24,64 % (mit π ≈ 3,14). Die Antwort „25 %“ wird als gerundeter Wert akzeptiert, besser ist aber eine Nachkommastelle, weil es hier knapp ist.",
+  "points": 4
+ },
+ {
+  "src": "Prüfung 2022/23, Aufgabe 5 „Konservendose“, d*",
+  "q": "*d) Die hergestellten Deckel (r = 4 cm) sollen auch für größere Konservendosen mit einem Volumen von 1 Liter verwendet werden.<br>Ermitteln Sie die Höhe der großen Konservendose.",
+  "parts": [
+   {
+    "type": "num",
+    "label": "h ≈",
+    "unit": "cm",
+    "accept": [
+     19.9,
+     19.89,
+     19.894,
+     19.9,
+     20
+    ],
+    "tol": 0.006
+   }
+  ],
+  "tip": "1 Liter = 1 000 cm³. Die Grundfläche bleibt gleich wie bei der kleinen Dose. Stelle V = G · h nach h um.",
+  "sol": "<p class=\"calc\">1 l = 1 000 cm³<br>G = π · (4 cm)² ≈ 50,27 cm²<br>V = G · h<br>1 000 = 50,27 · h &nbsp;&nbsp;| : 50,27<br>h ≈ <b>19,89 cm</b></p>",
+  "alt": "Auch richtig: rund 19,9 cm oder 20 cm, mit π ≈ 3,14 rund 19,90 cm",
+  "points": 3
+ }
+];
+
+const LOB = ["Hervorragend, das sitzt!", "Gut gemacht, nur noch wenige Lücken.", "Ein solider Anfang. Wiederhole die Aufgaben, die noch nicht geklappt haben.", "Hier lohnt sich noch Übung. Nutze die Tipps und Lösungsvorschläge."];
+
+const TOTAL = T.reduce((s,t)=>s+(t.points||t.parts.length),0);
+const state = T.map(t=>({checked:false, ok:t.parts.map(()=>false), mc:t.parts.map(()=>null)}));
+
+function parseNum(raw){
+  if(!raw) return NaN;
+  let s = raw.toLowerCase().replace(/\s+/g,"").replace(/[−–]/g,"-")
+    .replace(/^[a-zα-ω]+[0-9]*=/,"")
+    .replace(/[^\d.,\/-].*$/,"")
+    .replace(",",".");
+  if(/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)){ const [a,b]=s.split("/").map(Number); return a/b; }
+  return /^-?\d*\.?\d+$/.test(s) ? Number(s) : NaN;
+}
+function normText(raw){
+  return (raw||"").toLowerCase().trim().replace(/\s+/g," ").replace(/[.!?;:,"„“']/g,"");
+}
+
+function render(){
+  const box = document.getElementById("tasks");
+  box.innerHTML = "";
+  T.forEach((t,i)=>{
+    const el = document.createElement("article");
+    el.className = "task"; el.id = "t"+i;
+    let html = `<div class="head"><span class="num">Aufgabe ${i+1}</span><span class="src">${t.src||""}</span></div>
+      <div class="q">${t.q}</div>${t.fig?`<div>${t.fig}</div>`:""}`;
+    t.parts.forEach((p,j)=>{
+      if(p.type==="num" || p.type==="text"){
+        html += `<div class="field"><label for="in${i}_${j}">${p.label||"Antwort:"}</label>
+          <input type="text" ${p.type==="num"?'inputmode="text"':'class="wide"'} autocomplete="off" autocapitalize="off" spellcheck="false" id="in${i}_${j}">
+          ${p.unit?`<span class="unit">${p.unit}</span>`:""}</div>`;
+      } else {
+        html += `<div class="mc" role="group" aria-label="Antwortmöglichkeiten">${p.options.map((o,k)=>
+          `<button type="button" aria-pressed="false" data-i="${i}" data-j="${j}" data-k="${k}">${o}</button>`).join("")}</div>`;
+      }
+    });
+    html += `<div class="actions">
+        <button class="btn" type="button" data-act="check" data-i="${i}">Prüfen</button>
+        ${t.tip?`<button class="btn ghost" type="button" data-act="tip" data-i="${i}">Tipp</button>`:""}
+        <button class="btn ghost" type="button" data-act="sol" data-i="${i}" disabled title="Erst nach dem Prüfen verfügbar">Lösungsvorschlag</button>
+      </div>
+      <div class="fb" id="fb${i}" aria-live="polite"></div>
+      ${t.tip?`<div class="box tip" id="tip${i}" hidden>💡 ${t.tip}</div>`:""}
+      <div class="box sol" id="sol${i}" hidden><h4>Lösungsvorschlag</h4>${t.sol}${t.alt?`<div class="alt">${t.alt}</div>`:""}</div>`;
+    el.innerHTML = html;
+    box.appendChild(el);
+  });
+}
+
+function check(i){
+  const t=T[i], st=state[i];
+  let allOk=true, anyEmpty=false;
+  t.parts.forEach((p,j)=>{
+    let ok=false;
+    if(p.type==="num" || p.type==="text"){
+      const inp=document.getElementById(`in${i}_${j}`);
+      if(inp.value.trim()==="") anyEmpty=true;
+      if(p.type==="num"){
+        const v=parseNum(inp.value), tol=p.tol||1e-6;
+        ok = !isNaN(v) && p.accept.some(a=>Math.abs(a-v)<=tol);
+      } else {
+        const v=normText(inp.value);
+        ok = v!=="" && p.accept.some(a=>normText(a)===v);
+      }
+      inp.classList.remove("ok","no"); if(inp.value.trim()!=="") inp.classList.add(ok?"ok":"no");
+    } else {
+      const sel=st.mc[j];
+      if(sel===null) anyEmpty=true;
+      ok = sel===p.correct;
+      document.querySelectorAll(`#t${i} .mc button[data-j="${j}"]`).forEach(b=>{
+        b.classList.remove("ok","no");
+        if(+b.dataset.k===sel) b.classList.add(ok?"ok":"no");
+      });
+    }
+    st.ok[j]=ok; if(!ok) allOk=false;
+  });
+  const fb=document.getElementById("fb"+i);
+  if(anyEmpty && !allOk){ fb.className="fb no"; fb.textContent="Trage zuerst eine Antwort ein oder wähle eine aus."; return; }
+  st.checked=true;
+  fb.className="fb "+(allOk?"ok":"no");
+  if(allOk) fb.textContent="✓ Richtig! Vergleiche trotzdem deinen Weg mit dem Lösungsvorschlag.";
+  else if(st.ok.some(Boolean)) fb.textContent="Teilweise richtig. Prüfe die rot markierte Antwort noch einmal.";
+  else fb.textContent="✗ Noch nicht richtig. Schau dir den Tipp an und versuche es noch einmal.";
+  const sb=document.querySelector(`#t${i} [data-act=sol]`); sb.disabled=false; sb.removeAttribute("title");
+  document.getElementById("t"+i).classList.toggle("done",allOk);
+  updateScore();
+}
+
+function points(i){
+  const t=T[i], ok=state[i].ok;
+  if(t.points) return ok.every(Boolean)?t.points:0;
+  return ok.filter(Boolean).length;
+}
+function updateScore(){
+  const s=T.reduce((a,_,i)=>a+points(i),0);
+  document.getElementById("score").textContent=`${s} von ${TOTAL} Punkten`;
+  document.getElementById("meter").style.width=(s/TOTAL*100)+"%";
+  return s;
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.closest(".mc")){
+    const i=+b.dataset.i, j=+b.dataset.j, k=+b.dataset.k;
+    state[i].mc[j]=k;
+    b.parentElement.querySelectorAll("button").forEach(x=>{x.setAttribute("aria-pressed",x===b?"true":"false"); x.classList.remove("ok","no");});
+    return;
+  }
+  const i=+b.dataset.i;
+  if(b.dataset.act==="check") check(i);
+  if(b.dataset.act==="tip"){ const t=document.getElementById("tip"+i); t.hidden=!t.hidden; }
+  if(b.dataset.act==="sol"){ const s=document.getElementById("sol"+i); s.hidden=!s.hidden; b.textContent=s.hidden?"Lösungsvorschlag":"Lösung ausblenden"; }
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter" && e.target.matches("input[type=text]")){ check(+e.target.id.slice(2).split("_")[0]); }
+});
+
+document.getElementById("evalBtn").addEventListener("click",()=>{
+  const s=updateScore();
+  const open=[], wrong=[];
+  T.forEach((t,i)=>{ if(!state[i].checked) open.push(i+1); else if(points(i)<(t.points||t.parts.length)) wrong.push(i+1); });
+  const pct=Math.round(s/TOTAL*100);
+  let msg=`Du hast <b>${s} von ${TOTAL} Punkten</b> erreicht (${pct} %). `;
+  msg += pct>=90?LOB[0]:pct>=70?LOB[1]:pct>=50?LOB[2]:LOB[3];
+  if(wrong.length) msg+=`<br>Noch einmal ansehen: Aufgabe ${wrong.join(", ")}.`;
+  if(open.length) msg+=`<br>Noch nicht bearbeitet: Aufgabe ${open.join(", ")}.`;
+  document.getElementById("endText").innerHTML=msg;
+});
+
+document.getElementById("reset").addEventListener("click",()=>{
+  if(!confirm("Alle Eingaben löschen und neu beginnen?")) return;
+  state.forEach(s=>{s.checked=false; s.ok=s.ok.map(()=>false); s.mc=s.mc.map(()=>null);});
+  render(); updateScore();
+  document.getElementById("endText").textContent="Bearbeite die Aufgaben und klicke dann hier auf „Auswerten“.";
+  window.scrollTo(0,0);
+});
+
+render(); updateScore();
+</script>
+
+<button id="calcBtn" type="button" aria-expanded="false" aria-controls="calc">Taschenrechner</button>
+<div id="calc" role="dialog" aria-label="Taschenrechner">
+  <div id="cDisp" aria-live="polite"></div>
+  <div id="cRes"></div>
+  <div class="keys">
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="÷">÷</button><button class="op" data-k="C">C</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="×">×</button><button class="op" data-k="DEL">⌫</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="−">−</button><button class="op" data-k="^">x<sup>y</sup></button>
+    <button data-k="0">0</button><button data-k=",">,</button><button data-k="(">(</button><button data-k=")">)</button><button class="op" data-k="+">+</button>
+    <button class="op" data-k="√(">√</button><button class="op" data-k="^2">x²</button><button class="op" data-k="π">π</button><button class="op" data-k="ANS">Ans</button><button class="eq" data-k="=">=</button>
+  </div>
+  <div class="row2"><button type="button" id="cTake">Ergebnis ins Feld</button><button type="button" id="cClose">Schließen</button></div>
+</div>
+<script>
+(function(){
+  let expr="", ans=null, lastInput=null;
+  const disp=document.getElementById("cDisp"), res=document.getElementById("cRes"), box=document.getElementById("calc"), btn=document.getElementById("calcBtn");
+  document.addEventListener("focusin",e=>{ if(e.target.matches && e.target.matches("input[type=text]")) lastInput=e.target; });
+  const fmt=v=>{ if(!isFinite(v)) return "Fehler"; let r=Math.round(v*1e8)/1e8; return String(r).replace(".",","); };
+  function evaluate(){
+    let s=expr.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/,/g,".").replace(/√\(/g,"Math.sqrt(").replace(/%/g,"/100").replace(/\^/g,"**");
+    s=s.replace(/Ans/g, ans===null?"0":"("+ans+")");
+    s=s.replace(/([0-9.)π])π/g,"$1*π").replace(/π([0-9.(])/g,"π*$1").replace(/([0-9.)])\(/g,"$1*(").replace(/π/g,"(Math.PI)");
+    if(!/^[0-9+\-*\/().\sMathsqrPI]*$/.test(s)) return null;
+    try{ const v=Function('"use strict";return ('+s+')')(); return (typeof v==="number")?v:null; }catch(e){ return null; }
+  }
+  function show(){ disp.textContent=expr; const v=evaluate(); res.textContent=(expr && v!==null)?"= "+fmt(v):""; }
+  box.querySelector(".keys").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return; const k=b.dataset.k;
+    if(k==="C") expr=""; else if(k==="DEL") expr=expr.replace(/(Ans|√\(|.)$/,"");
+    else if(k==="=") { const v=evaluate(); if(v!==null && isFinite(v)){ ans=v; expr=fmt(v); } else { res.textContent="Fehler"; return; } }
+    else if(k==="ANS") expr+="Ans"; else expr+=k;
+    show();
+  });
+  btn.addEventListener("click",()=>{ const o=box.classList.toggle("open"); btn.setAttribute("aria-expanded",o); });
+  document.getElementById("cClose").addEventListener("click",()=>{ box.classList.remove("open"); btn.setAttribute("aria-expanded",false); });
+  document.getElementById("cTake").addEventListener("click",()=>{
+    const v=evaluate(); if(v===null||!lastInput) return; lastInput.value=fmt(v); lastInput.focus();
+  });
+})();
+</script>
+</body>
+</html>
